@@ -1,70 +1,55 @@
-# Getting Started with Create React App
+# Compound Interest Calculator
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+See how a starting amount and monthly savings could grow. Everything is worked out in the browser.
 
-## Available Scripts
+Live demo: https://marialancy.github.io/compound-interest-calculator/
 
-In the project directory, you can run:
+## Features
 
-### `npm start`
+- Inputs: starting amount, monthly contribution, annual rate, years (decimals allowed), compounding frequency (monthly, quarterly, annually) and contribution timing (start or end of month), with clear validation messages
+- A summary first: final balance, total contributed and total interest earned
+- A stacked chart of contributions and interest over time, drawn in plain SVG, with a hover tooltip and keyboard support (arrow keys, Home, End)
+- A year-by-year table that screen readers can navigate
+- "What if" comparison: add a second scenario and overlay it on the chart
+- Shareable link: both scenarios are stored in the URL hash
+- Light and dark theme, visible focus, labelled inputs, respects reduced motion, works on a phone
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## How it works
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+Compounding `n` times a year (12, 4 or 1) at a nominal annual rate gives a growth factor for one month of
+`(1 + rate / n) ^ (n / 12)`. The calculator steps through the plan one month at a time:
 
-### `npm test`
+```
+start of month: balance = (balance + deposit) * growth
+end of month:   balance = balance * growth + deposit
+```
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+Interest earned is the balance minus the starting amount and every deposit. Years are rounded to the nearest whole
+month. Figures are nominal estimates with no tax, fees or inflation.
 
-### `npm run build`
+The maths lives in [`src/core/compound.ts`](src/core/compound.ts) as pure functions. They are covered by Vitest
+tests, including a 0% rate, no contribution, fractional years and checks against the closed-form formula.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## Develop
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+```sh
+npm install
+npm run dev        # local dev server
+npm test           # unit tests (Vitest)
+npm run build      # type check, then production build into dist/
+npm run preview    # serve the production build
+```
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+Requires Node 20 or newer.
 
-### `npm run eject`
+## Project layout
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+- `src/core/`: compound maths, input validation, URL hash encoding, axis ticks, plus tests
+- `src/ui/`: form, summary, SVG chart, table and theme toggle
+- `src/styles/global.css`: the Sketchbook design tokens and components
+- `.github/workflows/deploy.yml`: test, build and deploy to GitHub Pages
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+## Deploy
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+Pushing to `main` runs the workflow, which tests, builds and publishes `dist/` to GitHub Pages. In the repository
+settings, set Pages to use **GitHub Actions** as its source. The Vite `base` is `/compound-interest-calculator/`.
